@@ -1,0 +1,395 @@
+/* CONFIGURAÇÕES GERAIS */
+html {
+  scroll-behavior: smooth; /* Faz a rolagem ficar suave ao clicar nos links */
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family:
+    "Segoe UI",
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+
+body {
+  background-color: #0f0e0e;
+  color: #ffffff;
+  padding: 80px 20px 20px 20px;
+}
+
+/* BARRA DE NAVEGAÇÃO */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: #1d1c1c;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 40px;
+}
+
+i {
+  color: #2094e2;
+}
+
+.logo-nav {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #183fa8;
+  letter-spacing: 1px;
+}
+
+.menu-links {
+  display: flex;
+  gap: 25px;
+  list-style: none;
+}
+
+.menu-links a {
+  color: #afb4bb;
+  text-decoration: none;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: color 0.3s ease;
+}
+
+.menu-links a:hover {
+  color: #00a2ff;
+}
+
+@media (max-width: 600px) {
+  .barra-navegacao {
+    padding: 15px 20px;
+  }
+  .menu-links {
+    gap: 15px;
+  }
+}
+
+/* HEADER E CONTAINER PRINCIPAL */
+header {
+  text-align: center;
+  margin: 20px 0 40px 0;
+}
+
+header h1 {
+  font-size: 2.5rem;
+  color: #e2e7ee;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+header p {
+  color: #afb4bb;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.conteudo-principal {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 50px;
+}
+
+/* SEÇÃO DO FORMULÁRIO DE CADASTRO */
+.secao-cadastro {
+  background: #1d1c1c;
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 6px 15px -1px rgba(0, 0, 0, 0.9);
+  scroll-margin-top: 90px;
+}
+
+.secao-cadastro h2 {
+  font-size: 1.5rem;
+  color: #ffffff;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.formulario-carro {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+}
+
+.grupo-input {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.grupo-input.largura-total {
+  grid-column: span 2;
+}
+
+.barra-filtros {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 25px;
+  flex-wrap: wrap;
+}
+
+.input-busca,
+.select-ordenacao {
+  padding: 10px 15px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 1rem;
+  background-color: #fff;
+}
+
+.input-busca {
+  width: 300px;
+  max-width: 100%;
+}
+
+.select-ordenacao {
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .grupo-input.largura-total {
+    grid-column: span 1;
+  }
+}
+
+.grupo-input label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #1566e7;
+}
+
+.grupo-input input {
+  padding: 10px 14px;
+  border: 1px solid #010a2e;
+  border-radius: 8px;
+  font-size: 1rem;
+  outline: none;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+  background-color: #0f0e0e;
+  color: #ffffff;
+}
+
+.grupo-input input:focus {
+  border-color: #1566e7;
+  box-shadow: 0 0 0 3px rgba(21, 102, 231, 0.25);
+}
+
+.btn-salvar {
+  grid-column: 1 / -1;
+  background-color: #010a2e;
+  color: #ffffff;
+  padding: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-salvar:hover {
+  background-color: #05133a;
+  transition: 300ms;
+}
+
+/* VISUALIZADOR DE IMAGEM (LIGHTBOX) */
+.janela-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(5, 19, 58, 0.85);
+  backdrop-filter: blur(8px);
+  z-index: 2000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  cursor: zoom-out;
+}
+
+.janela-modal-conteudo {
+  position: relative;
+  max-width: 90%;
+  max-height: 85vh;
+  background: #1d1c1c;
+  padding: 10px;
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  cursor: default;
+}
+
+.janela-modal-conteudo img {
+  max-width: 100%;
+  max-height: 80vh;
+  display: block;
+  border-radius: 6px;
+  object-fit: contain;
+}
+
+.btn-fechar-modal {
+  position: absolute;
+  top: -20px;
+  right: -20px;
+  background: #ef4444;
+  color: #ffffff;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font-size: 1.5rem;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s;
+}
+
+.btn-fechar-modal:hover {
+  transform: scale(1.1);
+  background: #dc2626;
+}
+
+/* VITRINE / GRADE DE CARROS */
+.grade-carros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 30px;
+  padding-bottom: 50px;
+  scroll-margin-top: 90px;
+}
+
+/* CARD DO VEÍCULO */
+.card-carro {
+  background: #010a2e;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 25px 40px 45px -5px rgba(5, 22, 68, 0.3);
+  transition:
+    transform 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.card-carro:hover {
+  transform: translateY(-5px);
+  background-color: #010618;
+  box-shadow: 0 30px 45px -25px rgba(2, 20, 68, 0.5);
+}
+
+.btn-deletar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(239, 68, 68, 0.9);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+  z-index: 10;
+}
+
+.btn-deletar:hover {
+  background: rgb(220, 38, 38);
+  transform: scale(1.1);
+}
+
+.container-foto-carro {
+  width: 100%;
+  height: 200px;
+  background-color: #1d1c1c;
+  cursor: zoom-in;
+}
+
+.foto-carro {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.info-carro {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.marca-carro {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: #ffffff;
+  margin-bottom: 6px;
+}
+
+.modelo-carro {
+  font-size: 1.5rem;
+  color: #00a2ff;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.detalhes-carro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid #1d1c1c;
+}
+
+.ano-carro {
+  background: #1d1c1c;
+  color: #afb4bb;
+  padding: 6px 14px;
+  border-radius: 99px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.preco-carro {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #00ffaa;
+}
+
+.status-mensagem {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 1.2rem;
+  color: #64748b;
+  padding: 40px 0;
+  font-weight: 500;
+}

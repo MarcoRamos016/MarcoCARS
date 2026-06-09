@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Painel da Garagem</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="vue.js"></script>
+    <link rel="shortcut icon" type="imagex/png" href="img/icon2.ico" />
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="logo-nav">Marco<i>CARS</i></div>
+      <ul class="menu-links">
+        <li><a href="#gerenciar">Gerenciar</a></li>
+        <li><a href="#estoque">Estoque</a></li>
+      </ul>
+    </nav>
+
+    <div id="app" class="conteudo-principal">
+      <div
+        v-if="imagemSelecionada"
+        class="janela-modal-overlay"
+        @click="fecharImagem"
+      >
+        <div class="janela-modal-conteudo" @click.stop>
+          <button class="btn-fechar-modal" @click="fecharImagem">×</button>
+          <img :src="imagemSelecionada" alt="Visualização expandida" />
+        </div>
+      </div>
+
+      <section id="gerenciar" class="secao-cadastro">
+        <header>
+          <h1>Painel da Garagem</h1>
+          <p>Gerenciando o estoque</p>
+        </header>
+        <h2>➕ Adicionar Novo Veículo</h2>
+        <form @submit.prevent="adicionarCarro" class="formulario-carro">
+          <div class="grupo-input">
+            <label for="brand">Marca</label>
+            <input
+              type="text"
+              id="brand"
+              v-model="novoCarro.marca"
+              placeholder="Ex: Porsche"
+              required
+            />
+          </div>
+
+          <div class="grupo-input">
+            <label for="model">Modelo</label>
+            <input
+              type="text"
+              id="model"
+              v-model="novoCarro.modelo"
+              placeholder="Ex: 911 Carrera"
+              required
+            />
+          </div>
+
+          <div class="grupo-input">
+            <label for="year">Ano</label>
+            <input
+              type="number"
+              id="year"
+              v-model.number="novoCarro.ano"
+              placeholder="Ex: 2024"
+              min="1900"
+              max="2030"
+              required
+            />
+          </div>
+
+          <div class="grupo-input">
+            <label for="price">Preço (R$)</label>
+            <input
+              type="number"
+              id="price"
+              v-model.number="novoCarro.preco"
+              placeholder="Ex: 945000"
+              min="0"
+              required
+            />
+          </div>
+
+          <div class="grupo-input largura-total">
+            <label for="image">URL da Imagem</label>
+            <input
+              type="url"
+              id="image"
+              v-model="novoCarro.imagem"
+              placeholder="Cole o link da foto do carro aqui ou deixe em branco"
+            />
+          </div>
+
+          <button type="submit" class="btn-salvar">Salvar Veículo</button>
+        </form>
+      </section>
+
+      <section id="estoque" class="secao-estoque">
+        <div class="barra-filtros">
+          <div class="grupo-busca">
+            <input
+              type="text"
+              v-model="busca"
+              placeholder="🔍 Buscar por marca ou modelo..."
+              class="input-busca"
+            />
+          </div>
+          <div class="grupo-ordenacao">
+            <select v-model="ordenacao" class="select-ordenacao">
+              <option value="recente">Mais Recentes</option>
+              <option value="preco-crescente">Preço: Menor para Maior</option>
+              <option value="preco-decrescente">Preço: Maior para Menor</option>
+            </select>
+          </div>
+        </div>
+
+        <main class="grade-carros">
+          <div v-if="carrosFiltrados.length === 0" class="status-mensagem">
+            Nenhum veículo encontrado! Cadastre um carro ou mude os filtros de
+            busca.
+          </div>
+
+          <div
+            v-else
+            v-for="carro in carrosFiltrados"
+            :key="carro.id"
+            class="card-carro"
+          >
+            <button
+              class="btn-deletar"
+              @click="deletarCarro(carro.id)"
+              title="Remover Carro"
+            >
+              ×
+            </button>
+
+            <div
+              class="container-foto-carro"
+              @click="abrirImagem(carro.imagem)"
+            >
+              <img
+                :src="carro.imagem ? carro.imagem : 'https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?w=500&auto=format&fit=crop&q=60'"
+                :alt="carro.modelo"
+                class="foto-carro"
+                @error="tratarErroImagem"
+              />
+            </div>
+
+            <div class="info-carro">
+              <span class="marca-carro">{{ carro.marca }}</span>
+              <h2 class="modelo-carro">{{ carro.modelo }}</h2>
+              <div class="detalhes-carro">
+                <span class="ano-carro">{{ carro.ano }}</span>
+                <span class="preco-carro"
+                  >{{ formatarPreco(carro.preco) }}</span
+                >
+              </div>
+            </div>
+          </div>
+        </main>
+      </section>
+    </div>
+
+    <script>
+      const dadosIniciais = [
+        {
+          id: 1,
+          marca: "Porsche",
+          modelo: "911 Carrera GTS",
+          ano: 2024,
+          preco: 945000,
+          imagem:
+            "https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?w=600&auto=format&fit=crop&q=80",
+        },
+        {
+          id: 2,
+          marca: "Audi",
+          modelo: "RS6 Avant",
+          ano: 2023,
+          preco: 1160000,
+          imagem:
+            "https://images.unsplash.com/photo-1606016159991-dfe4f2746ad5?w=600&auto=format&fit=crop&q=80",
+        },
+        {
+          id: 3,
+          marca: "BMW",
+          modelo: "M4 Competition",
+          ano: 2024,
+          preco: 845000,
+          imagem:
+            "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?w=600&auto=format&fit=crop&q=80",
+        },
+        {
+          id: 4,
+          marca: "Ferrari",
+          modelo: "488 Pista",
+          ano: 2021,
+          preco: 3800000,
+          imagem:
+            "https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=600&auto=format&fit=crop&q=80",
+        },
+        {
+          id: 5,
+          marca: "Lamborghini",
+          modelo: "Huracán Tecnica",
+          ano: 2023,
+          preco: 4100000,
+          imagem:
+            "https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?w=600&auto=format&fit=crop&q=80",
+        },
+        {
+          id: 6,
+          marca: "McLaren",
+          modelo: "720S Spider",
+          ano: 2022,
+          preco: 3400000,
+          imagem:
+            "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=600&auto=format&fit=crop&q=80",
+        },
+        {
+          id: 7,
+          marca: "Nissan",
+          modelo: "GT-R Nismo",
+          ano: 2021,
+          preco: 1200000,
+          imagem:
+            "https://images.unsplash.com/photo-1611245803212-0f5d4705307b?w=600&auto=format&fit=crop&q=80",
+        },
+        {
+          id: 8,
+          marca: "Chevrolet",
+          modelo: "Corvette C8 Z06",
+          ano: 2023,
+          preco: 1450000,
+          imagem:
+            "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=600&auto=format&fit=crop&q=80",
+        },
+        {
+          id: 9,
+          marca: "Aston Martin",
+          modelo: "Vantage V8",
+          ano: 2022,
+          preco: 1850000,
+          imagem:
+            "https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?w=600&auto=format&fit=crop&q=80",
+        },
+        {
+          id: 10,
+          marca: "Mercedes-Benz",
+          modelo: "AMG GT R Pro",
+          ano: 2020,
+          preco: 1690000,
+          imagem:
+            "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=600&auto=format&fit=crop&q=80",
+        },
+        {
+          id: 11,
+          marca: "Ford",
+          modelo: "Mustang Mach 1",
+          ano: 2022,
+          preco: 530000,
+          imagem:
+            "https://images.unsplash.com/photo-1612462551868-fba822323b6b?w=600&auto=format&fit=crop&q=80",
+        },
+      ];
+
+      new Vue({
+        el: "#app",
+        data: {
+          carros: [],
+          imagemSelecionada: null,
+          busca: "",
+          ordenacao: "recente",
+          novoCarro: {
+            marca: "",
+            modelo: "",
+            ano: "",
+            preco: "",
+            imagem: "",
+          },
+        },
+        created() {
+          this.carregarEstoque();
+        },
+        computed: {
+          carrosFiltrados() {
+            // Primeiro estágio: Filtrar por Texto (Busca)
+            let resultado = this.carros.filter((carro) => {
+              const termo = this.busca.toLowerCase();
+              return (
+                carro.marca.toLowerCase().includes(termo) ||
+                carro.modelo.toLowerCase().includes(termo)
+              );
+            });
+
+            // Segundo estágio: Ordenação de Preço ou Ordem de Inserção
+            if (this.ordenacao === "preco-crescente") {
+              return resultado.sort((a, b) => a.preco - b.preco);
+            } else if (this.ordenacao === "preco-decrescente") {
+              return resultado.sort((a, b) => b.preco - a.preco);
+            }
+
+            // Padrão: Mantém a ordem original da lista (Mais recentes adicionados no topo pelo unshift)
+            return resultado;
+          },
+        },
+        methods: {
+          carregarEstoque() {
+            const dadosSalvos = localStorage.getItem("garagem_vue_carros");
+            if (dadosSalvos) {
+              this.carros = JSON.parse(dadosSalvos);
+            } else {
+              this.carros = dadosIniciais;
+              this.salvarNoLocalStorage();
+            }
+          },
+          adicionarCarro() {
+            const carroParaSalvar = {
+              id: Date.now(),
+              marca: this.novoCarro.marca,
+              modelo: this.novoCarro.modelo,
+              ano: this.novoCarro.ano,
+              preco: this.novoCarro.preco,
+              imagem: this.novoCarro.imagem,
+            };
+
+            this.carros.unshift(carroParaSalvar);
+            this.salvarNoLocalStorage();
+
+            this.novoCarro = {
+              marca: "",
+              modelo: "",
+              ano: "",
+              preco: "",
+              imagem: "",
+            };
+          },
+          deletarCarro(id) {
+            this.carros = this.carros.filter((carro) => carro.id !== id);
+            this.salvarNoLocalStorage();
+          },
+          salvarNoLocalStorage() {
+            localStorage.setItem(
+              "garagem_vue_carros",
+              JSON.stringify(this.carros),
+            );
+          },
+          formatarPreco(valor) {
+            return Number(valor).toLocaleString("pt-BR", {
+              style: "currency",
+              currency: "BRL",
+            });
+          },
+          tratarErroImagem(event) {
+            event.target.src =
+              "https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?w=500&auto=format&fit=crop&q=60";
+          },
+          abrirImagem(url) {
+            this.imagemSelecionada = url
+              ? url
+              : "https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?w=500&auto=format&fit=crop&q=60";
+          },
+          fecharImagem() {
+            this.imagemSelecionada = null;
+          },
+        },
+      });
+    </script>
+  </body>
+</html>
